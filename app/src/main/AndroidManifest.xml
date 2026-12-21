@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Bellen en contacten -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Augurk-timer: vragen om niet door batterijbesparing gestopt te worden -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Augurk-timer: zien welke app er open is (jij geeft dit zelf aan in Android) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- De Pickle-achtergrond zetten -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <!-- Android 11+ laat een app alleen andere apps zien die hier genoemd staan -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:icon="@drawable/pickle_logo"
+        android:label="Pickle OS"
+        android:theme="@style/Theme.PickleOS">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout"
+            android:windowSoftInputMode="adjustNothing">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <!-- HOME + DEFAULT = Android vraagt of dit je startscherm mag worden -->
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Het Pickle-vergrendelscherm -->
+        <activity
+            android:name=".LockActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:taskAffinity="nl.krokant.pickleos.lock"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout" />
+
+        <!-- Eigen bel- en contactenscherm -->
+        <activity
+            android:name=".DialerActivity"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout"
+            android:windowSoftInputMode="adjustNothing" />
+        <activity
+            android:name=".ContactsActivity"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Mijn notities -->
+        <activity
+            android:name=".NotesActivity"
+            android:exported="false"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pickle-instellingen (tik op het logo) -->
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false" />
+
+        <!-- Zet het vergrendelscherm klaar als je scherm uitgaat -->
+        <service
+            android:name=".LockService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Eigen vergrendelscherm (Pickle OS)" />
+        </service>
+
+        <!-- Leest meldingen en muziek (alleen als jij dat toestaat) -->
+        <service
+            android:name=".PickleListener"
+            android:exported="true"
+            android:label="Pickle OS"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
